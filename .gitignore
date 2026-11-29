@@ -48,3 +48,9 @@ uiux-design-suite-v1.0.0/
 .directions/runs/
 directions/runs/
 _shots/
+
+# 展示片音轨（可重生成）
+showcase/douyin/assets/bed.wav
+
+# 允许提交最终成片（上方 *.mp4 规则的例外）
+!showcase/douyin/douyin-showcase.mp4

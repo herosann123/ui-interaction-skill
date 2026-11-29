@@ -242,6 +242,7 @@ ui-interaction-skill/
 ├── design-core/                      # tokens / typography / layout / rules / schema
 ├── directions/                       # 9 套方向样张 + 生成输出
 ├── cases/                            # 案例/能力画廊
+├── showcase/douyin/                  # 30s 抖音展示片 / 分镜 / 封面
 ├── brand/                            # 品牌 schema / 示例
 ├── references/
 │   ├── mapping.md                    # 模块映射 / 56 模式速查 / 组合配方全文

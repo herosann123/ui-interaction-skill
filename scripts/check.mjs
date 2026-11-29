@@ -74,6 +74,9 @@ const jsFiles = [
   'scripts/brief.mjs',
   'scripts/iterate.mjs',
   'scripts/lib/select.mjs',
+  'scripts/reel.mjs',
+  'showcase/douyin/audio.mjs',
+  'showcase/douyin/reel.js',
 ];
 for (const file of jsFiles) {
   const result = runNode(['--check', file]);
@@ -82,7 +85,7 @@ for (const file of jsFiles) {
 }
 
 console.log('\n[2/6] HTML 内联脚本');
-const htmlFiles = ['index.html'].concat(walk('templates'), walk('components'), walk('presets'), walk('design-core'), walk('directions'), walk('cases')).filter((f) => extname(f) === '.html');
+const htmlFiles = ['index.html'].concat(walk('templates'), walk('components'), walk('presets'), walk('design-core'), walk('directions'), walk('cases'), walk('showcase')).filter((f) => extname(f) === '.html');
 let inlineCount = 0;
 for (const file of htmlFiles) {
   const html = read(file);
@@ -159,6 +162,16 @@ try {
 }
 
 console.log('\n[4/6] 体检回归');
+try {
+  const mp4 = 'showcase/douyin/douyin-showcase.mp4';
+  const cover = 'showcase/douyin/cover.png';
+  if (existsSync(mp4) && statSync(mp4).size > 1024 * 1024) ok('showcase mp4');
+  else fail('showcase mp4', '不存在或小于 1MB');
+  if (existsSync(cover) && statSync(cover).size > 80 * 1024) ok('showcase cover');
+  else fail('showcase cover', '不存在或过小');
+} catch (err) {
+  fail('showcase', err.message);
+}
 try {
   const clean = auditJson(['templates/demo-shell/after.html']);
   if (clean.findings.length === 0) ok('clean after = 0');
@@ -268,6 +281,8 @@ const docs = [
   'cases/README.md',
   'cases/morrow-coffee/CASE-STUDY.md',
   'cases/moss-mobile/CASE-STUDY.md',
+  'showcase/README.md',
+  'showcase/douyin/SCRIPT.md',
   'brand/README.md',
   'design-core/README.md',
   'design-core/rules.md',

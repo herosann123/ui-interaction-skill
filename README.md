@@ -80,6 +80,15 @@ node scripts/design-lint.mjs
 - **Moss 移动端浏览链路**：`cases/moss-mobile/`（列表→详情 / 滑动返回 / 下拉刷新）
 - 在线试玩：https://herosann123.github.io/ui-interaction-skill/cases/moss-mobile/
 
+## 展示片
+
+- **30 秒抖音展示片**：`showcase/douyin/`（1080×1920 / 30fps / H.264 + AAC）
+- 在线播放：https://herosann123.github.io/ui-interaction-skill/showcase/douyin/
+- 成片：`showcase/douyin/douyin-showcase.mp4` · 分镜：`showcase/douyin/SCRIPT.md`
+- 重渲染：`node scripts/reel.mjs --in showcase/douyin/index.html --out ... --audio ...`
+
+<a href="showcase/douyin/index.html"><img src="showcase/douyin/cover.png" width="220" alt="30 秒抖音展示片封面"></a>
+
 ## 快速开始
 
 ### 安装为 Claude Code / ZCode 技能

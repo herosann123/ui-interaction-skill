@@ -8,11 +8,12 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function parse(argv) {
-  const out = { width: 1440, height: 1000, wait: 1400, mobile: false, reduced: false, scheme: null };
+  const out = { width: 1440, height: 1000, scale: 1, wait: 1400, mobile: false, reduced: false, scheme: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--in') out.in = argv[++i];
@@ -20,6 +21,7 @@ function parse(argv) {
     else if (arg === '--out') out.out = argv[++i];
     else if (arg === '--width') out.width = parseInt(argv[++i], 10) || 1440;
     else if (arg === '--height') out.height = parseInt(argv[++i], 10) || 1000;
+    else if (arg === '--scale') out.scale = parseFloat(argv[++i]) || 1;
     else if (arg === '--wait') out.wait = parseInt(argv[++i], 10) || 1400;
     else if (arg === '--mobile') out.mobile = true;
     else if (arg === '--reduced') out.reduced = true;
@@ -60,7 +62,7 @@ async function waitForChrome(base, timeout) {
 async function main() {
   const args = parse(process.argv.slice(2));
   if (args.help || (!args.in && !args.url) || !args.out) {
-    console.log('用法: node scripts/screenshot.mjs --in <html>|--url <url> --out <png> [--width 1440] [--height 1000] [--mobile] [--reduced]');
+    console.log('用法: node scripts/screenshot.mjs --in <html>|--url <url> --out <png> [--width 1440] [--height 1000] [--scale 2] [--mobile] [--reduced]');
     process.exitCode = args.help ? 0 : 1;
     return;
   }
@@ -76,7 +78,7 @@ async function main() {
     return;
   }
 
-  const targetUrl = args.url || 'file:///' + resolve(process.cwd(), args.in).replace(/\\/g, '/');
+  const targetUrl = args.url || pathToFileURL(resolve(process.cwd(), args.in)).href;
   const profile = resolve(tmpdir(), 'motion-kit-shot-' + process.pid);
   rmSync(profile, { recursive: true, force: true });
   const port = 9333;
@@ -121,7 +123,7 @@ async function main() {
     await send('Emulation.setDeviceMetricsOverride', {
       width: args.width,
       height: args.height,
-      deviceScaleFactor: 1,
+      deviceScaleFactor: args.scale,
       mobile: args.mobile,
     });
     if (args.reduced) {
@@ -139,7 +141,7 @@ async function main() {
     const out = resolve(process.cwd(), args.out);
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, Buffer.from(shot.result.data, 'base64'));
-    console.log('[screenshot] ' + args.out + ' · ' + args.width + '×' + args.height);
+    console.log('[screenshot] ' + args.out + ' · ' + args.width + '×' + args.height + (args.scale !== 1 ? ' @' + args.scale + 'x' : ''));
   } finally {
     ws.close();
     if (process.platform === 'win32') {

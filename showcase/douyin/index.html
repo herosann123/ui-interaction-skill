@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抖音展示片 · ui-interaction-skill</title>
+<style>
+  :root {
+    --bg: #0c0b0a;
+    --panel: #141210;
+    --panel-2: #1c1916;
+    --line: rgba(244, 238, 228, 0.12);
+    --ink: #f4eee4;
+    --muted: #a39b8e;
+    --accent: #7fb39d;
+    --terra: #d07a5e;
+    --serif: Georgia, "SimSun", "Songti SC", serif;
+    --sans: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  ::selection { background: rgba(127, 179, 157, 0.28); }
+
+  #stage { display: none; }
+
+  .page { width: min(1180px, calc(100% - 40px)); margin-inline: auto; padding: 22px 0 56px; }
+  .top {
+    display: flex; align-items: center; gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand i {
+    display: grid; width: 30px; height: 30px; place-items: center;
+    border-radius: 9px; background: var(--accent); color: #14201b;
+    font-family: var(--mono); font-size: 10px; font-style: normal;
+  }
+  .top nav { display: flex; flex-wrap: wrap; gap: 16px; margin-left: auto; color: var(--muted); font-size: 12px; }
+  .top nav a:hover { color: var(--ink); }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.88fr) minmax(320px, 1.12fr);
+    gap: clamp(28px, 6vw, 76px);
+    align-items: center;
+    padding: clamp(28px, 5vw, 56px) 0 38px;
+  }
+  .film {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 360px);
+    aspect-ratio: 9 / 16;
+    border-radius: 28px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(244, 238, 228, 0.1);
+  }
+  .film::before {
+    content: "";
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .film video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .kicker { color: var(--accent); font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
+  h1 {
+    margin-top: 18px;
+    font-family: var(--serif); font-size: clamp(38px, 5vw, 66px); font-weight: 500;
+    line-height: 1.03; letter-spacing: -0.035em;
+  }
+  h1 em { font-style: normal; color: var(--terra); }
+  .lede { max-width: 40ch; margin-top: 20px; color: var(--muted); font-size: 14px; }
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    margin-top: 26px; border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; background: var(--line);
+  }
+  .stat { padding: 14px 16px; background: var(--panel); }
+  .stat b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: -0.03em; }
+  .stat span { display: block; margin-top: 4px; color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 10px 16px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: transparent; color: var(--ink); font-size: 13px;
+    text-decoration: none; cursor: pointer;
+    transition: border-color 160ms linear, background-color 160ms linear;
+  }
+  .btn:hover { border-color: rgba(244, 238, 228, 0.34); }
+  .btn--primary { border-color: var(--accent); background: var(--accent); color: #14201b; font-weight: 700; }
+  .btn--primary:hover { background: #92c2ae; }
+
+  .meta { border-top: 1px solid var(--line); padding-top: 26px; }
+  .meta__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .meta__head h2 { font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
+  .meta__head span { color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; }
+  .scenes { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin-top: 12px; }
+  .scene {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 11px 0; border-bottom: 1px solid rgba(244, 238, 228, 0.08);
+    color: var(--muted); font-size: 12px;
+  }
+  .scene b { color: var(--ink); font-weight: 600; }
+  .scene em { margin-left: auto; font-style: normal; color: rgba(244, 238, 228, 0.4); font-family: var(--mono); font-size: 9px; }
+  .note {
+    margin-top: 18px; padding: 16px 18px;
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--panel); color: var(--muted); font-size: 12px;
+  }
+  .note code { color: var(--ink); font-family: var(--mono); font-size: 10px; }
+  .note a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  footer {
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    margin-top: 34px; padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: rgba(244, 238, 228, 0.4); font-size: 11px;
+  }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--ink); }
+  footer .end { margin-left: auto; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 30px; }
+    .film { width: min(100%, 330px); }
+    .meta { margin-top: 6px; }
+  }
+  @media (max-width: 620px) {
+    .page { width: calc(100% - 28px); padding-top: 14px; }
+    .top nav { display: none; }
+    .hero { padding-top: 24px; }
+    .film { width: min(100%, 300px); }
+    .stats { grid-template-columns: 1fr; }
+    .scenes { grid-template-columns: 1fr; }
+    .actions .btn { flex: 1 1 auto; justify-content: center; }
+  }
+
+  /* ---------- render / preview ---------- */
+  html.render, html.render body {
+    width: 1080px; height: 1920px; margin: 0; padding: 0;
+    background: #000; overflow: hidden;
+  }
+  html.render .page { display: none; }
+  html.render #stage {
+    display: block; position: absolute; left: 0; top: 0;
+    width: 1080px; height: 1920px;
+  }
+  html.preview, html.preview body {
+    margin: 0; padding: 0; background: #000; overflow: hidden;
+    min-height: 100dvh; display: grid; place-items: center;
+  }
+  html.preview .page { display: none; }
+  html.preview #stage {
+    display: block; width: min(100vw, 1080px); height: auto;
+    max-height: 100dvh;
+  }
+</style>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    if (q.get('render') === '1') document.documentElement.classList.add('render');
+    if (q.get('preview') === '1') document.documentElement.classList.add('preview');
+  })();
+</script>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920" aria-hidden="true"></canvas>
+
+<div class="page">
+  <header class="top">
+    <a class="brand" href="../../index.html"><i>UI</i> ui-interaction-skill</a>
+    <nav aria-label="页面导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../cases/index.html">案例</a>
+      <a href="../../design-core/index.html">Design Core</a>
+      <a href="SCRIPT.md">分镜脚本</a>
+      <a href="https://github.com/herosann123/ui-interaction-skill" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <div class="film" aria-label="抖音展示片预览">
+      <video controls playsinline preload="metadata" poster="cover.png" src="douyin-showcase.mp4">
+        你的浏览器不支持 video 标签。可以直接<a href="douyin-showcase.mp4">下载 MP4</a>。
+      </video>
+    </div>
+
+    <section class="intro" aria-labelledby="title">
+      <p class="kicker">Douyin showcase · 30s</p>
+      <h1 id="title">你的页面，<br>不是不好看，<br><em>是不会动。</em></h1>
+      <p class="lede">把 ui-interaction-skill 的能力压进一条竖屏片：体检、Before/After、动效库、手势链路、设计系统、可交付案例。全部画面由同一份 Canvas 时间线渲染，可重跑、可改字、可换色。</p>
+
+      <div class="stats" aria-label="成片参数">
+        <div class="stat"><b>30s</b><span>DURATION</span></div>
+        <div class="stat"><b>9:16</b><span>VERTICAL</span></div>
+        <div class="stat"><b>30fps</b><span>1080 × 1920</span></div>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn--primary" href="douyin-showcase.mp4" download>下载 MP4 ↗</a>
+        <a class="btn" href="SCRIPT.md">查看分镜</a>
+        <a class="btn" href="../../cases/moss-mobile/index.html">打开案例</a>
+        <a class="btn" href="?preview=1">Canvas 预览</a>
+      </div>
+    </section>
+  </main>
+
+  <section class="meta" aria-labelledby="scenes-title">
+    <div class="meta__head">
+      <h2 id="scenes-title">30 秒分镜</h2>
+      <span>7 SCENES · 1 TAKE</span>
+    </div>
+    <ol class="scenes">
+      <li class="scene"><b>01</b> 你的页面，不是不好看，是不会动 <em>0:00–0:03</em></li>
+      <li class="scene"><b>02</b> 先体检：42 项，每条有 file:line <em>0:03–0:07.5</em></li>
+      <li class="scene"><b>03</b> 同一份内容，只改交互：42 → 0 <em>0:07.5–0:12.5</em></li>
+      <li class="scene"><b>04</b> 动效不是装饰，是手感的证据 <em>0:12.5–0:17.5</em></li>
+      <li class="scene"><b>05</b> 移动端是一条手势链路 <em>0:17.5–0:22.5</em></li>
+      <li class="scene"><b>06</b> 不是一套皮肤，是设计系统 <em>0:22.5–0:26.5</em></li>
+      <li class="scene"><b>07</b> 从体检到可交付 <em>0:26.5–0:30</em></li>
+    </ol>
+
+    <div class="note">
+      <b>制作方式</b> · Canvas 时间线 → CDP 逐帧截图 → ffmpeg H.264。画面里的手机、表单、手势都来自真实案例截图；右侧的体检数字来自 <code>scripts/audit.mjs</code>。
+      需要静音版或改文案：<a href="SCRIPT.md">看 SCRIPT.md 的重跑命令</a>。
+    </div>
+  </section>
+
+  <footer>
+    <span>UI Interaction Skill · Douyin Showcase · 2026</span>
+    <span><a href="../../README.md">README</a> · <a href="../../CHANGELOG.md">CHANGELOG</a> · <a href="https://github.com/herosann123/ui-interaction-skill" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span>
+    <span class="end">MIT · 1080×1920 · 30FPS</span>
+  </footer>
+</div>
+
+<script src="reel.js"></script>
+</body>
+</html>

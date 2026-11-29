@@ -1,5 +1,19 @@
 # CHANGELOG · ui-interaction-skill
 
+## v3.8.0 · 2026-11-29
+
+### Douyin showcase
+
+- 新增 `showcase/douyin/`：30s / 1080×1920 / 30fps 抖音展示片。
+  - `douyin-showcase.mp4`（H.264 High / yuv420p / AAC 128k）
+  - `cover.png`、`SCRIPT.md`（分镜 / 口播 / 重跑）
+  - 7 个场景：Hook → Audit 42 项 → Before/After 42→0 → Motion → Mobile Flow → Design Core → Delivery
+- 新增 `scripts/reel.mjs`：HTML Canvas 时间线 → CDP 逐帧截图 → ffmpeg。
+- 新增 `showcase/douyin/audio.mjs`：纯合成音轨（pad / kick / hat / whoosh / click）。
+- `screenshot.mjs` 增加 `--scale`，可输出 3x 手机截图供展示片使用。
+- `check.mjs` / `smoke.mjs` 覆盖 `showcase/`；首页与案例画廊增加入口。
+- 验证：900 帧渲染；ffprobe 30s / 1080×1920 / 30fps / AAC；check 全绿；smoke 81 个页面/视口组合。
+
 ## v3.7.0 · 2026-11-29
 
 ### Third full case

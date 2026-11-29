@@ -60,6 +60,7 @@ node scripts/design-lint.mjs
 - 案例/能力画廊：[cases/index.html](cases/index.html)
 - Northwind Before/After：`templates/demo-shell/`
 - Morrow Coffee 结算流：`cases/morrow-coffee/`（体检 23 → 0）
+- Moss 移动端浏览链路：`cases/moss-mobile/`（体检 42 → 0，push/pop / 滑动返回 / 下拉刷新）
 
 ## 方向 / 品牌 / 评审
 
@@ -76,6 +77,8 @@ node scripts/design-lint.mjs
 - **Northwind Analytics Before / After**：`templates/demo-shell/`
 - 图文说明：`templates/demo-shell/CASE-STUDY.md`
 - 在线试玩：https://herosann123.github.io/ui-interaction-skill/templates/demo-shell/
+- **Moss 移动端浏览链路**：`cases/moss-mobile/`（列表→详情 / 滑动返回 / 下拉刷新）
+- 在线试玩：https://herosann123.github.io/ui-interaction-skill/cases/moss-mobile/
 
 ## 快速开始
 

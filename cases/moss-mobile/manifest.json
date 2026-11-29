@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "name": "moss-mobile",
+  "title": "Moss 移动端浏览链路",
+  "createdAt": "2026-11-29T04:20:00.000Z",
+  "template": "mobile-feed + mobile-detail",
+  "source": {
+    "after": "cases/moss-mobile/after.html",
+    "before": "cases/moss-mobile/before.html",
+    "audit": null
+  },
+  "patterns": [
+    "mobile/touch-hijack",
+    "mobile/no-touch-action",
+    "mobile/no-pointercancel",
+    "mobile/100vh",
+    "perf/layout-animation",
+    "perf/transition-all",
+    "a11y/clickable-div",
+    "a11y/input-label",
+    "modern/custom-carousel",
+    "modern/custom-dialog",
+    "modern/custom-popover",
+    "anti/invisible-reveal"
+  ],
+  "design": {
+    "archetype": "editorial",
+    "density": "normal",
+    "layout": "app",
+    "file": "design.json"
+  },
+  "files": [
+    "index.html",
+    "before.html",
+    "after.html",
+    "design.json",
+    "CASE-STUDY.md",
+    "screenshots/before-desktop.png",
+    "screenshots/after-desktop.png",
+    "screenshots/before-mobile.png",
+    "screenshots/after-mobile.png",
+    "screenshots/after-detail-mobile.png",
+    "assets/motion-kit.css",
+    "assets/motion-kit.js"
+  ],
+  "notes": "",
+  "status": "review",
+  "versions": [
+    {
+      "version": 1,
+      "at": "2026-11-29T04:20:00.000Z",
+      "changes": [
+        "移动端浏览链路改版：push/pop、滑动返回、下拉刷新、snap、滑动行、原生抽屉、控件语义与性能"
+      ]
+    }
+  ]
+}

@@ -185,6 +185,11 @@ try {
   const cases = auditJson(['cases/index.html']);
   if (cases.findings.length === 0) ok('cases = 0');
   else fail('cases', cases.findings.length + ' 项');
+  for (const page of ['cases/morrow-coffee/after.html', 'cases/moss-mobile/after.html']) {
+    const report = auditJson([page]);
+    if (report.findings.length === 0) ok(page + ' = 0');
+    else fail(page, report.findings.length + ' 项');
+  }
 } catch (err) {
   fail('components audit', err.message);
 }
@@ -262,6 +267,7 @@ const docs = [
   'directions/README.md',
   'cases/README.md',
   'cases/morrow-coffee/CASE-STUDY.md',
+  'cases/moss-mobile/CASE-STUDY.md',
   'brand/README.md',
   'design-core/README.md',
   'design-core/rules.md',

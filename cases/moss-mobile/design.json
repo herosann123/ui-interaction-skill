@@ -1,0 +1,11 @@
+{
+  "title": "Moss 移动端浏览链路",
+  "archetype": "editorial",
+  "density": "normal",
+  "layout": "app",
+  "typeScale": 1.25,
+  "accent": "#2f5d50",
+  "motionBudget": { "primary": 1, "secondary": 2 },
+  "states": ["default", "hover", "focus", "active", "disabled", "loading", "error", "success"],
+  "verify": { "viewports": [390, 768, 1280], "reducedMotion": true }
+}

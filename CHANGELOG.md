@@ -1,5 +1,18 @@
 # CHANGELOG · ui-interaction-skill
 
+## v3.7.0 · 2026-11-29
+
+### Third full case
+
+- 新增 `cases/moss-mobile/`：移动端浏览链路 Before/After 完整案例。
+  - before：42 项（P0 1 / P1 21 / P2 20）
+  - after：0 项
+  - 覆盖列表→详情 push/pop、左缘滑动返回、下拉刷新、CSS scroll-snap、滑动行、原生 `<dialog>` 抽屉、44px 触控目标与 reduced-motion
+  - 含 desktop/mobile/detail 截图、CASE-STUDY.md、manifest、design.json、CHANGELOG
+- `cases/index.html` 增加 Moss 卡片；page/viewport 统计更新为 78。
+- `check.mjs` 文档链接检查加入新案例。
+- 验证：`smoke --viewports 390,768,1280` 78 页通过；check 全绿。
+
 ## v3.6.0 · 2026-11-28
 
 ### Second full case

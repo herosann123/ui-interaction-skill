@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Before · Moss 动态</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: #e7e7e7;
+    color: #111827;
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    line-height: 1.5;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font-family: inherit; outline: none; }
+
+  .app {
+    width: min(430px, 100%);
+    min-height: 100vh;
+    margin-inline: auto;
+    padding-bottom: 76px;
+    background: #fff;
+    box-shadow: 0 0 70px rgba(17, 24, 39, 0.16);
+    overflow: hidden;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 16px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .brand i {
+    display: grid; width: 28px; height: 28px; place-items: center;
+    border-radius: 8px; background: #111827; color: #fff;
+    font-size: 11px; font-style: normal;
+  }
+  .spacer { flex: 1; }
+  .icon {
+    position: relative; display: grid; width: 36px; height: 36px; place-items: center;
+    border: 1px solid #e5e7eb; border-radius: 50%;
+    background: #fff; color: #111827; cursor: pointer;
+  }
+  .badge {
+    position: absolute; top: -3px; right: -3px;
+    min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: 999px; background: #ef4444; color: #fff;
+    font-size: 10px; line-height: 18px; text-align: center;
+  }
+
+  /* ---------- 故事轮播 ---------- */
+  .stories { padding: 16px 16px 10px; }
+  .stories__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .stories__head h1 { font-size: 26px; letter-spacing: -0.03em; }
+  .stories__head span { color: #9ca3af; font-size: 9px; letter-spacing: 0.08em; }
+  .carousel { overflow: hidden; border-radius: 16px; }
+  .track { display: flex; transition: transform .45s linear; }
+  .story {
+    position: relative; flex: 0 0 100%; min-height: 150px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 16px; border-radius: 16px;
+    color: #fff; cursor: pointer;
+    background: var(--story-bg, linear-gradient(135deg, #2f5d50, #86a58f));
+  }
+  .story::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(180deg, transparent 36%, rgba(10, 12, 10, 0.64));
+  }
+  .story > * { position: relative; z-index: 1; }
+  .story small { margin-bottom: auto; font-size: 9px; letter-spacing: 0.1em; opacity: 0.8; }
+  .story b { font-size: 22px; line-height: 1.15; }
+  .story span { margin-top: 4px; font-size: 11px; opacity: 0.75; }
+  .dots { display: flex; justify-content: center; gap: 5px; margin-top: 8px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; background: #d1d5db; }
+  .dots i.on { width: 16px; border-radius: 999px; background: #2f5d50; }
+
+  /* ---------- 动态 ---------- */
+  .feed { display: grid; gap: 16px; padding: 8px 16px 0; }
+  .post {
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #fff;
+    cursor: pointer;
+    transition: all .3s linear;
+  }
+  .post:hover { transform: translateY(-3px); }
+  .post.reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .4s, transform .4s;
+  }
+  .post.reveal.in { opacity: 1; transform: none; }
+  .post__head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+  .avatar {
+    display: grid; width: 34px; height: 34px; flex: none; place-items: center;
+    border-radius: 50%; background: #e4dccb; color: #2f5d50;
+    font-size: 11px; font-weight: 600;
+  }
+  .who b { display: block; font-size: 13px; }
+  .who span { display: block; color: #9ca3af; font-size: 10px; }
+  .more { margin-left: auto; color: #9ca3af; font-size: 18px; }
+  .media {
+    position: relative; min-height: 260px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 16px; color: #fff;
+    background: var(--media-bg, linear-gradient(150deg, #2f5d50, #b7c9ae));
+  }
+  .media::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(10, 12, 10, 0.58));
+  }
+  .media > * { position: relative; z-index: 1; }
+  .media small { font-size: 9px; letter-spacing: 0.1em; opacity: 0.8; }
+  .media h2 { max-width: 16ch; margin-top: 6px; font-size: 27px; line-height: 1.05; letter-spacing: -0.03em; }
+  .media p { max-width: 34ch; margin-top: 8px; font-size: 12px; opacity: 0.8; }
+  .actions { display: flex; align-items: center; gap: 12px; padding: 10px 12px 4px; }
+  .like { display: inline-flex; align-items: center; gap: 5px; color: #6b7280; font-size: 13px; cursor: pointer; }
+  .like.on { color: #e0634a; }
+  .like .heart { font-size: 18px; line-height: 1; }
+  .action { color: #6b7280; font-size: 13px; }
+  .read { margin-left: auto; color: #3b82f6; font-size: 12px; }
+  .caption { padding: 0 14px 12px; color: #6b7280; font-size: 12px; }
+  .caption b { color: #111827; }
+  .progress { height: 4px; margin: 0 14px 12px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 38%; border-radius: 999px; background: #3b82f6; transition: width 1.2s linear; }
+
+  /* ---------- 通知 ---------- */
+  .inbox { padding: 24px 16px 8px; }
+  .inbox__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .inbox__head h2 { font-size: 20px; }
+  .inbox__head span { color: #9ca3af; font-size: 9px; letter-spacing: 0.08em; }
+  .item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px; border: 1px solid #e5e7eb; border-radius: 12px;
+    background: #fff; margin-bottom: 8px; cursor: pointer;
+  }
+  .item:hover { transform: translateX(4px); }
+  .item b { display: block; font-size: 12px; }
+  .item p { overflow: hidden; color: #6b7280; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+  .item time { margin-left: auto; color: #9ca3af; font-size: 9px; }
+  .sponsor {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 14px; padding: 12px;
+    border: 1px dashed #d1d5db; border-radius: 12px;
+    color: #6b7280; font-size: 11px; cursor: pointer;
+  }
+  .sponsor img { border-radius: 9px; }
+  .sponsor b { display: block; color: #111827; font-size: 12px; }
+
+  /* ---------- 底部导航 ---------- */
+  .tabbar {
+    position: fixed; bottom: 0; left: 50%; z-index: 40;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    width: min(430px, 100%); transform: translateX(-50%);
+    padding: 7px 8px;
+    border-top: 1px solid #e5e7eb;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    min-height: 50px; padding: 5px 0;
+    border: 0; border-radius: 10px;
+    background: transparent; color: #9ca3af; font-size: 9px; cursor: pointer;
+  }
+  .tab.on { color: #2f5d50; }
+  .tab svg { width: 20px; height: 20px; }
+
+  /* ---------- 自绘弹层 ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; align-items: center; justify-content: center;
+    padding: 16px;
+    background: rgba(17, 24, 39, 0.52);
+  }
+  .modal.on { display: flex; }
+  .modal-box {
+    position: relative;
+    width: min(420px, 100%);
+    max-height: 82vh; overflow-y: auto;
+    padding: 24px;
+    border-radius: 16px;
+    background: #fff;
+    will-change: all;
+    transition: box-shadow .3s ease;
+  }
+  .close {
+    position: absolute; top: 10px; right: 10px;
+    width: 32px; height: 32px;
+    border: 1px solid #e5e7eb; border-radius: 50%;
+    background: #fff; color: #111827; cursor: pointer;
+  }
+  .kicker { color: #b85940; font-size: 9px; letter-spacing: 0.1em; }
+  .modal-box h3 { margin-top: 6px; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; }
+  .modal-box .lede { margin-top: 10px; color: #4b5563; font-size: 13px; }
+  .modal-box .body { margin-top: 14px; color: #374151; font-size: 13px; }
+  .readmore { max-height: 0; overflow: hidden; transition: max-height .5s ease; }
+  .readmore p { padding-top: 12px; color: #374151; font-size: 13px; }
+  .readmore.open { max-height: 260px; }
+  .more-btn {
+    margin-top: 10px; padding: 8px 12px;
+    border: 1px solid #e5e7eb; border-radius: 999px;
+    background: #fff; color: #111827; font-size: 12px; cursor: pointer;
+  }
+  .comment-box { display: flex; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+  .input { flex: 1; height: 40px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; }
+  .send {
+    flex: none; padding: 0 14px;
+    border: 0; border-radius: 8px;
+    background: #2563eb; color: #fff; font-size: 13px; cursor: pointer;
+  }
+  .source { display: inline-block; margin-top: 14px; color: #2563eb; font-size: 12px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 90px; z-index: 90;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, 0.92); color: #fff;
+    font-size: 12px;
+    transform: translate(-50%, 18px);
+    opacity: 0;
+    transition: opacity .2s linear, transform .2s linear;
+    pointer-events: none;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  @keyframes grow {
+    0%, 100% { height: 4px; }
+    50% { height: 14px; }
+  }
+  .pulse { animation: grow 2s ease-in-out infinite; }
+
+  @media (max-width: 430px) {
+    body { background: #fff; }
+    .app { box-shadow: none; }
+    .tabbar { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <a class="brand" href="#"><i>M</i> Moss</a>
+    <span class="spacer"></span>
+    <button type="button" class="icon" id="searchBtn" onclick="toast('搜索还没有做（演示）')" aria-label="搜索">⌕</button>
+    <button type="button" class="icon" id="bellBtn" onclick="ring()" aria-label="通知">
+      🔔<span class="badge" id="bellBadge">3</span>
+    </button>
+  </header>
+
+  <section class="stories" id="stories">
+    <div class="stories__head">
+      <h1>今天</h1>
+      <span>MOSS JOURNAL · FIELD NOTES</span>
+    </div>
+    <div class="carousel" id="carousel">
+      <div class="track" id="track">
+        <a class="story" href="#post-p1" onclick="openPost('p1'); return false;" style="--story-bg: linear-gradient(145deg, #2f5d50, #8fb09a)">
+          <small>FIELD NOTE 01</small>
+          <b>把晨会缩短到 12 分钟</b>
+          <span>一个 8 人产品团队的真实实验</span>
+        </a>
+        <a class="story" href="#post-p2" onclick="openPost('p2'); return false;" style="--story-bg: linear-gradient(145deg, #6b4a3a, #c99b74)">
+          <small>FIELD NOTE 02</small>
+          <b>先做原型，再写需求</b>
+          <span>两周验证一个假设的流程</span>
+        </a>
+        <a class="story" href="#post-p3" onclick="openPost('p3'); return false;" style="--story-bg: linear-gradient(145deg, #3b4257, #8c93ab)">
+          <small>FIELD NOTE 03</small>
+          <b>把数据放回上下文</b>
+          <span>看板评论如何减少来回确认</span>
+        </a>
+      </div>
+    </div>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+  </section>
+
+  <main class="feed" id="feed">
+    <div class="post reveal" onclick="openPost('p1')">
+      <div class="post__head">
+        <span class="avatar">LY</span>
+        <div class="who"><b>林芸</b><span>Acme · 12 分钟前</span></div>
+        <span class="more">⋯</span>
+      </div>
+      <div class="media" style="--media-bg: linear-gradient(150deg, #2f5d50 0%, #6f8f78 58%, #d7c9a8 100%)">
+        <small>ONBOARDING / WEEK 42</small>
+        <h2>少一步，激活率多 14%</h2>
+        <p>把设置向导从 5 步压到 3 步，移动端完成率的变化。</p>
+      </div>
+      <div class="actions">
+        <div class="like" onclick="event.stopPropagation(); toggleLike(this)">
+          <span class="heart">♥</span><span>128</span>
+        </div>
+        <button type="button" class="action" onclick="event.stopPropagation(); openComments()">💬 12</button>
+        <span class="read">阅读全文 →</span>
+      </div>
+      <p class="caption"><b>林芸</b> 双击图片试试，或者点左下角的心。</p>
+      <div class="progress"><i></i></div>
+    </div>
+
+    <div class="post reveal" onclick="openPost('p2')">
+      <div class="post__head">
+        <span class="avatar">ZH</span>
+        <div class="who"><b>周航</b><span>Globex · 1 小时前</span></div>
+        <span class="more">⋯</span>
+      </div>
+      <div class="media" style="--media-bg: linear-gradient(150deg, #6b4a3a 0%, #ad7d5c 56%, #e6d2b8 100%)">
+        <small>PROTOTYPE / SPRINT 06</small>
+        <h2>两周，从草图到可点击</h2>
+        <p>不写需求文档，先让团队一起用一次。</p>
+      </div>
+      <div class="actions">
+        <div class="like" onclick="event.stopPropagation(); toggleLike(this)">
+          <span class="heart">♥</span><span>86</span>
+        </div>
+        <button type="button" class="action" onclick="event.stopPropagation(); openComments()">💬 8</button>
+        <span class="read">阅读全文 →</span>
+      </div>
+      <p class="caption"><b>周航</b> 原型不是交付物，是用来提问的工具。</p>
+      <div class="progress"><i></i></div>
+    </div>
+
+    <div class="post reveal" onclick="openPost('p3')">
+      <div class="post__head">
+        <span class="avatar">SH</span>
+        <div class="who"><b>沈禾</b><span>Initech · 3 小时前</span></div>
+        <span class="more">⋯</span>
+      </div>
+      <div class="media" style="--media-bg: linear-gradient(150deg, #3b4257 0%, #6c7590 55%, #cfd0c4 100%)">
+        <small>INBOX / NOTIFICATION</small>
+        <h2>把通知做成可扫读的清单</h2>
+        <p>每条通知只保留一个动作，减少来回确认。</p>
+      </div>
+      <div class="actions">
+        <div class="like" onclick="event.stopPropagation(); toggleLike(this)">
+          <span class="heart">♥</span><span>54</span>
+        </div>
+        <button type="button" class="action" onclick="event.stopPropagation(); openComments()">💬 5</button>
+        <span class="read">阅读全文 →</span>
+      </div>
+      <p class="caption"><b>沈禾</b> 通知不是消息流，是一份待办清单。</p>
+      <div class="progress"><i></i></div>
+    </div>
+  </main>
+
+  <section class="inbox">
+    <div class="inbox__head">
+      <h2>通知</h2>
+      <span>SWIPE ROW</span>
+    </div>
+    <div class="item" onclick="openPost('p1')">
+      <span class="avatar">A</span>
+      <div class="who"><b>Acme 邀请你加入「Q4 留存」看板</b><p>点击查看权限与成员列表</p></div>
+      <time>09:24</time>
+    </div>
+    <div class="item" onclick="openPost('p3')">
+      <span class="avatar">G</span>
+      <div class="who"><b>Globex 周报已生成</b><p>本周激活率 +6.2%，点击查看摘要</p></div>
+      <time>昨天</time>
+    </div>
+    <div class="sponsor" onclick="openPost('p2')">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Crect width='44' height='44' rx='9' fill='%232f5d50'/%3E%3C/svg%3E" width="44" height="44">
+      <div><b>本周共读 · 把产品做成一场实验</b><span>4 篇笔记 · 18 分钟</span></div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabbar" aria-label="底部导航">
+  <div class="tab on" onclick="go('#feed')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8Z"/></svg>
+    <span>首页</span>
+  </div>
+  <div class="tab" onclick="go('#stories')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.6-3.6"/></svg>
+    <span>发现</span>
+  </div>
+  <button type="button" class="tab" onclick="ring()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+    <span>消息</span>
+  </button>
+  <button type="button" class="tab" onclick="toast('个人主页还没有做（演示）')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    <span>我的</span>
+  </button>
+</nav>
+
+<div class="modal" id="modal" onclick="backdropClose(event)">
+  <div class="modal-box" id="modalBox" tabindex="3">
+    <button type="button" class="close" onclick="closePost()" aria-label="关闭">×</button>
+    <p class="kicker" id="mKicker">FIELD NOTE 01 / ONBOARDING</p>
+    <h3 id="mTitle">少一步，激活率多 14%</h3>
+    <p class="lede" id="mLede">把设置向导从 5 步压到 3 步，移动端完成率的变化。</p>
+    <p class="body" id="mBody">这组数据来自一次很小的改动：注册后的设置向导从 5 步合并成 3 步，把「团队规模」和「使用场景」放在同一屏。</p>
+    <div class="readmore" id="readmore">
+      <p>移动端的完成率从 48% 升到 62%，桌面端只提升了 3 个百分点。下一步我们准备把激活拆成「创建项目」和「邀请成员」两段。</p>
+    </div>
+    <button type="button" class="more-btn" id="moreBtn" onclick="toggleReadmore()">展开全文</button>
+    <div class="comment-box">
+      <input class="input" id="commentInput" placeholder="写一条评论…">
+      <button type="button" class="send" onclick="sendComment()">发送</button>
+    </div>
+    <a class="source" href="https://example.com" target="_blank">查看原文 ↗</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var posts = {
+    p1: {
+      kicker: 'FIELD NOTE 01 / ONBOARDING',
+      title: '少一步，激活率多 14%',
+      lede: '把设置向导从 5 步压到 3 步，移动端完成率的变化。',
+      body: '这组数据来自一次很小的改动：注册后的设置向导从 5 步合并成 3 步，把「团队规模」和「使用场景」放在同一屏。'
+    },
+    p2: {
+      kicker: 'FIELD NOTE 02 / PROTOTYPE',
+      title: '两周，从草图到可点击',
+      lede: '不写需求文档，先让团队一起用一次。',
+      body: '我们停掉了原本的两周需求评审，把时间用来做一个只覆盖核心路径的可点击原型。'
+    },
+    p3: {
+      kicker: 'FIELD NOTE 03 / INBOX',
+      title: '把通知做成可扫读的清单',
+      lede: '每条通知只保留一个动作，减少来回确认。',
+      body: '通知的问题通常不是数量，而是每条都想要你做一件事。'
+    }
+  };
+
+  var modal = document.getElementById('modal');
+  var modalBox = document.getElementById('modalBox');
+  var lastPost = null;
+
+  function openPost(id) {
+    var data = posts[id];
+    if (!data) return;
+    lastPost = id;
+    document.getElementById('mKicker').textContent = data.kicker;
+    document.getElementById('mTitle').textContent = data.title;
+    document.getElementById('mLede').textContent = data.lede;
+    document.getElementById('mBody').textContent = data.body;
+    modal.classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePost() {
+    modal.classList.remove('on');
+    document.body.style.overflow = '';
+    modalBox.style.transform = '';
+  }
+
+  function backdropClose(event) {
+    if (event.target === modal) closePost();
+  }
+
+  function openComments() {
+    modal.classList.add('on');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('commentInput').focus();
+  }
+
+  function toggleLike(el) {
+    el.classList.toggle('on');
+    var count = el.querySelector('span:last-child');
+    var value = parseInt(count.textContent, 10) || 0;
+    count.textContent = value + (el.classList.contains('on') ? 1 : -1);
+  }
+
+  function toggleReadmore() {
+    var box = document.getElementById('readmore');
+    box.classList.toggle('open');
+    document.getElementById('moreBtn').textContent = box.classList.contains('open') ? '收起' : '展开全文';
+  }
+
+  function sendComment() {
+    var input = document.getElementById('commentInput');
+    if (!(input.value || '').trim()) return;
+    input.value = '';
+    toast('评论已发送（演示）');
+  }
+
+  function ring() {
+    var badge = document.getElementById('bellBadge');
+    badge.textContent = String((parseInt(badge.textContent, 10) || 0) + 1);
+    toast('新通知 +1（演示）');
+  }
+
+  function go(selector) {
+    var target = document.querySelector(selector);
+    if (target) target.scrollIntoView();
+  }
+
+  var toastTimer = 0;
+  function toast(message) {
+    var el = document.getElementById('toast');
+    el.textContent = message;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2000);
+  }
+
+  /* 轮播：setInterval 直接改 transform */
+  var index = 0;
+  var track = document.getElementById('track');
+  var dots = document.querySelectorAll('#dots i');
+  setInterval(function () {
+    index = (index + 1) % 3;
+    track.style.transform = 'translateX(-' + index * 100 + '%)';
+    for (var i = 0; i < dots.length; i += 1) {
+      dots[i].className = i === index ? 'on' : '';
+    }
+  }, 2600);
+
+  var carousel = document.getElementById('carousel');
+  carousel.addEventListener('touchmove', function (e) {
+    e.preventDefault();
+  }, { passive: false });
+
+  /* 进度条：setInterval 直接改宽度 */
+  setInterval(function () {
+    var bars = document.querySelectorAll('.progress i');
+    for (var i = 0; i < bars.length; i += 1) {
+      bars[i].style.width = (32 + Math.round(Math.random() * 60)) + '%';
+    }
+  }, 1800);
+
+  /* 自绘弹层的拖拽关闭：没有 pointercancel，也没有 touch-action */
+  var dragStart = 0;
+  var dragging = false;
+  modalBox.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragging = true;
+    dragStart = e.clientY;
+  });
+  modalBox.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var rect = modalBox.getBoundingClientRect();
+    var dy = Math.max(0, e.clientY - dragStart);
+    modalBox.style.transform = 'translateY(' + dy + 'px)';
+    if (dy > rect.height * 0.4) {
+      dragging = false;
+      closePost();
+    }
+  });
+
+  /* 点击外部关闭：手写 click-outside */
+  document.addEventListener('click', function (e) {
+    if (!modal.classList.contains('on')) return;
+    if (modal.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('.post, .item, .story, .sponsor')) return;
+    closePost();
+  });
+
+  /* 滚动时改顶栏背景：没有 passive */
+  window.addEventListener('scroll', function () {
+    var topbar = document.querySelector('.topbar');
+    var y = window.scrollY || document.documentElement.scrollTop;
+    topbar.style.background = 'rgba(255,255,255,' + Math.min(0.96, 0.72 + y / 900) + ')';
+  });
+
+  /* 渐入：默认 opacity: 0，脚本失败就永远看不见 */
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (el) { io.observe(el); });
+</script>
+</body>
+</html>

@@ -3,7 +3,8 @@
 把 ui-interaction-skill 的能力压成一条 30 秒、9:16、1080×1920 的抖音展示片。
 
 - **在线预览**：https://herosann123.github.io/ui-interaction-skill/showcase/douyin/
-- **成片**：`douyin/douyin-showcase.mp4`（30s / 1080×1920 / 30fps / H.264 + AAC）
+- **成片（含 AI 旁白）**：`douyin/douyin-showcase.mp4`（30s / 1080×1920 / 30fps / H.264 + AAC）
+- **无旁白版**：`douyin/douyin-showcase-music.mp4`
 - **封面**：`douyin/cover.png`
 - **分镜 / 文案 / 重跑**：`douyin/SCRIPT.md`
 
@@ -28,10 +29,13 @@ showcase/douyin/
 ├── audio.mjs               # 纯合成音轨（pad + kick + hat + whoosh）
 ├── assets/
 │   ├── bed.wav             # 音轨（渲染用，不入库）
+│   ├── voice.m4a           # 已固化的 30s AI 旁白
 │   ├── before-mobile.png   # 3x 截图
 │   ├── after-mobile.png
 │   └── after-detail-mobile.png
-├── douyin-showcase.mp4     # 成片
+├── douyin-showcase.mp4     # 成片（含 AI 旁白）
+├── douyin-showcase-music.mp4  # 无旁白版
+├── voice.mjs               # Google TTS 旁白 + bed 混音
 ├── cover.png               # 封面
 ├── design.md               # 导演层 / 安全区 / 色彩 / 字体 / 运动 / 验收
 ├── SCRIPT.md               # 分镜 / 口播 / 发布文案

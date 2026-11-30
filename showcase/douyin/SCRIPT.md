@@ -1,9 +1,10 @@
 # 30 秒抖音展示片 · 分镜 / 文案 / 重跑
 
-> 成片：`douyin-showcase.mp4`（1080×1920 / 30fps / 30s / H.264 + AAC）
+> 成片（含 AI 旁白）：`douyin-showcase.mp4`（1080×1920 / 30fps / 30s / H.264 + AAC）
+> 无旁白版：`douyin-showcase-music.mp4` · 旁白：`assets/voice.m4a`
 > 封面：`cover.png`（1080×1920）
 > 设计规范：`design.md` · 返修：`REVIEW.md` · 字幕：`captions.srt`
-> 在线关键帧 / 样片 / QA：
+> 关键帧 / 样片 / QA：
 
 ```bash
 node scripts/reel.mjs --in showcase/douyin/index.html --stills "1.8,5.6,9.8,13.4,18.6,24.2" --contact-sheet
@@ -30,17 +31,23 @@ node scripts/reel-check.mjs --in showcase/douyin/douyin-showcase.mp4
 | 0:22.5–0:26.5 | DESIGN CORE | 4 套 archetype 卡片 + 9 个方向色卡 | 不是一套皮肤 / 是一套设计系统 / 4 气质 · 3 密度 · 8 态 | `design-core/tokens.css` |
 | 0:26.5–0:30 | DELIVERY | 三个案例卡片：36→0 / 23→0 / 42→0；CHECK PASS / SMOKE 81 / AUDIT 0；品牌收尾 | 从体检到可交付 / ui-interaction-skill | 三个 case 的 mobile 截图 |
 
-## 可选口播
+## 旁白（已生成 / 可重录）
 
-如果要在抖音里加人声，可以按下面念；语速控制在 30 秒内。
+> 主成片使用 **Google Translate TTS（zh-CN）** 生成的中文旁白，已固化到 `assets/voice.m4a`；渲染不依赖网络。  
+> 想换真人声：录一条 30s 的 `voice.wav`，执行 `node showcase/douyin/voice.mjs --reuse`。
 
-1. **0:00** 你的页面，不是不好看，是不会动。
-2. **0:04** 先别改视觉。跑一遍体检，42 个问题，每一条都能定位到文件和行号。
-3. **0:08** 同一份内容，只改交互。42 项，归零。
-4. **0:13** 动效不是装饰。按压、倾斜、snap、抽屉，一套零依赖的库。
-5. **0:18** 移动端不是缩小版桌面，是一条手势链路：push、滑动返回、下拉刷新。
-6. **0:23** 不是一套皮肤，是设计系统：4 套气质，9 个方向，8 种状态。
-7. **0:27** 从体检到可交付。三个完整案例，检查、烟测、审计全绿。
+| 时间 | 旁白 | 原长 | 处理 |
+|---|---|---|---|
+| 0:00.00 | 不是不好看，是不会动。 | 3.38s | atempo 1.14 → 2.98s |
+| 0:03.03 | 先体检。42 项，都有行号。 | 4.68s | atempo 1.05 → 4.45s |
+| 0:07.55 | 同一份内容，42 项归零。 | 4.22s | — |
+| 0:12.55 | 动效不是装饰，是手感的证据。 | 4.32s | — |
+| 0:17.55 | 移动端是一条手势链路。 | 3.36s | — |
+| 0:22.55 | 不是一套皮肤，是设计系统。 | 4.01s | atempo 1.00 |
+| 0:26.58 | 从体检到可交付。 | 2.71s | — |
+
+> Google Translate TTS 是公开在线接口，可能被限制；`assets/voice.m4a` 已入库，成片不依赖它。  
+> 旁白只覆盖“主张”，细节交给画面和 `captions.srt`；不要在 30s 里塞满口播。
 
 ## 重跑
 

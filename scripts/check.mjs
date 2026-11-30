@@ -77,6 +77,7 @@ const jsFiles = [
   'scripts/reel.mjs',
   'scripts/reel-check.mjs',
   'showcase/douyin/audio.mjs',
+  'showcase/douyin/voice.mjs',
   'showcase/douyin/reel.js',
 ];
 for (const file of jsFiles) {
@@ -173,6 +174,12 @@ try {
   const captions = 'showcase/douyin/captions.srt';
   if (existsSync(captions)) ok('showcase captions');
   else fail('showcase captions', '不存在');
+  const music = 'showcase/douyin/douyin-showcase-music.mp4';
+  if (existsSync(music) && statSync(music).size > 1024 * 1024) ok('showcase music mp4');
+  else fail('showcase music mp4', '不存在或小于 1MB');
+  const voice = 'showcase/douyin/assets/voice.m4a';
+  if (existsSync(voice) && statSync(voice).size > 80 * 1024) ok('showcase voice');
+  else fail('showcase voice', '不存在或过小');
 } catch (err) {
   fail('showcase', err.message);
 }

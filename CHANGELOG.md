@@ -1,5 +1,16 @@
 # CHANGELOG · ui-interaction-skill
 
+## v3.8.2 · 2026-11-30
+
+### AI voiceover
+
+- 新增 `showcase/douyin/voice.mjs`：用 Google Translate TTS（zh-CN）生成 7 句旁白，按场景窗口 atempo + adelay，与 bed 混音。
+- 主成片 `douyin-showcase.mp4` 改为 **含 AI 旁白**；新增无旁白版 `douyin-showcase-music.mp4`。
+- 固化 `assets/voice.m4a`（418KB）；`--reuse` 可直接重混，不依赖在线 TTS。
+- 混音：bed 固定 35%，整体 +1.08；最终 -15.7 LUFS / -1.8 dBTP；时长 30.0s。
+- 更新 `captions.srt` 为旁白文本；`design.md` / `REVIEW.md` / `SCRIPT.md` 补旁白说明。
+- 验证：`reel-check` 13/13 PASS（主成片 + 无旁白版）；`check`、`smoke` 全绿。
+
 ## v3.8.1 · 2026-11-30
 
 ### Reel review pipeline

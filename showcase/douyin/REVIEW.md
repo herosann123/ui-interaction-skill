@@ -15,6 +15,7 @@
 | 6 | 0:10.5 | 成功对勾压住手机顶栏 | 移到手机右上外侧 `(846,610)`，半径 48 | 扫描线、42→0 |
 | 7 | 0:03.05–0:03.10 | 切到 Audit 时有两帧全黑 | `sceneAudit` 的 `ctx.save()` 漏了 `restore()`，`globalAlpha` 残留为 0；补 restore | 其余场景、音频、时间线 |
 | 8 | 全片 | 背景/面板长时间静止，像定格 | 背景色块缓慢漂移、动态 grain、光扫；手机/卡片加 idle 动势 | 版式、颜色、信息层级 |
+| 9 | 全片音频 | 初版 VO 混音只有 -22.6 LUFS，侧链压缩把人声也压低了 | 去掉 sidechain，bed 固定 35%，整体 +1.08；最终 -15.7 LUFS / -1.8 dBTP | 旁白文本、画面、时间线 |
 
 ## 关键帧检查
 
@@ -45,7 +46,7 @@ node scripts/reel.mjs \
 - 重点动效是否踩在对应的词/事件上
 - 镜头切换是否连贯
 - 有没有一闪而过的素材、黑帧或突然定格
-- 背景音乐是否压住人声（当前无旁白，检查 bed 是否盖住音效）
+- 背景音乐是否压住人声（当前有 AI 旁白，bed 已降到 35%）
 
 命令：
 
@@ -78,10 +79,10 @@ node scripts/reel-check.mjs \
 - [x] 无意外黑帧 / 定格（`reel-check`；blackdetect 已收紧到 0.04s，可抓单帧黑）
 - [x] 音频无削波；loudness 目标 -16…-13 LUFS
 - [x] `check` / `smoke` 全绿
-- [ ] 真人/AI 旁白（下一步；当前为音乐 + 大字）
+- [x] AI 中文旁白（Google Translate TTS zh-CN，已固化到 `assets/voice.m4a`）
 
 ## 下一步
 
-1. 加旁白：`SCRIPT.md` 已有口播稿；`reel.mjs --voice` 已支持自动 duck bed。当前 Edge TTS 在环境里 403，缺一条可用人声。
+1. 真人重录：录一条 30s `voice.wav`，`node showcase/douyin/voice.mjs --reuse` 即可替换 AI 声。
 2. 把 Flow 场景换成真实录屏（CDP screencast），而不是截图位移。
 3. 把 `design.md` / `captions.srt` 接到构建流程，生成一条时间线，减少代码与文档的重复。

@@ -82,9 +82,9 @@ node scripts/design-lint.mjs
 
 ## 展示片
 
-- **30 秒抖音展示片**：`showcase/douyin/`（1080×1920 / 30fps / H.264 + AAC）
+- **30 秒抖音展示片**：`showcase/douyin/`（1080×1920 / 30fps / H.264 + AAC，含 AI 中文旁白）
 - 在线播放：https://herosann123.github.io/ui-interaction-skill/showcase/douyin/
-- 成片：`showcase/douyin/douyin-showcase.mp4` · 分镜：`showcase/douyin/SCRIPT.md`
+- 成片：`showcase/douyin/douyin-showcase.mp4` · 无旁白版：`douyin-showcase-music.mp4` · 分镜：`showcase/douyin/SCRIPT.md`
 - 重渲染：`node scripts/reel.mjs --in showcase/douyin/index.html --out ... --audio ...`
 - 审查：`node scripts/reel.mjs --stills "1.8,5.6,9.8" --contact-sheet` · `node scripts/reel-check.mjs --in ...`
 

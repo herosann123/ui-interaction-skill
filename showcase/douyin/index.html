@@ -197,9 +197,9 @@
     </div>
 
     <section class="intro" aria-labelledby="title">
-      <p class="kicker">Douyin showcase · 30s</p>
+      <p class="kicker">Douyin showcase · 30s · AI voice</p>
       <h1 id="title">你的页面，<br>不是不好看，<br><em>是不会动。</em></h1>
-      <p class="lede">把 ui-interaction-skill 的能力压进一条竖屏片：体检、Before/After、动效库、手势链路、设计系统、可交付案例。全部画面由同一份 Canvas 时间线渲染，可重跑、可改字、可换色。</p>
+      <p class="lede">把 ui-interaction-skill 的能力压进一条竖屏片：体检、Before/After、动效库、手势链路、设计系统、可交付案例。含 AI 中文旁白；无旁白版可单独下载。全部画面由同一份 Canvas 时间线渲染，可重跑、可改字、可换色。</p>
 
       <div class="stats" aria-label="成片参数">
         <div class="stat"><b>30s</b><span>DURATION</span></div>
@@ -208,7 +208,8 @@
       </div>
 
       <div class="actions">
-        <a class="btn btn--primary" href="douyin-showcase.mp4" download>下载 MP4 ↗</a>
+        <a class="btn btn--primary" href="douyin-showcase.mp4" download>下载 MP4（含旁白）↗</a>
+        <a class="btn" href="douyin-showcase-music.mp4">无旁白版</a>
         <a class="btn" href="SCRIPT.md">查看分镜</a>
         <a class="btn" href="../../cases/moss-mobile/index.html">打开案例</a>
         <a class="btn" href="?preview=1">Canvas 预览</a>
@@ -232,7 +233,7 @@
     </ol>
 
     <div class="note">
-      <b>制作方式</b> · Canvas 时间线 → CDP 逐帧截图 → ffmpeg H.264。画面里的手机、表单、手势都来自真实案例截图；右侧的体检数字来自 <code>scripts/audit.mjs</code>。
+      <b>制作方式</b> · Canvas 时间线 → CDP 逐帧截图 → ffmpeg H.264。画面里的手机、表单、手势都来自真实案例截图；体检数字来自 <code>scripts/audit.mjs</code>。旁白由 Google Translate TTS（zh-CN）生成并固化到 <code>assets/voice.m4a</code>；无旁白版为 <code>douyin-showcase-music.mp4</code>。
       需要静音版或改文案：<a href="SCRIPT.md">看 SCRIPT.md 的重跑命令</a>。
     </div>
   </section>

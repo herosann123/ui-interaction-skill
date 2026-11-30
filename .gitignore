@@ -54,3 +54,9 @@ showcase/douyin/assets/bed.wav
 
 # 允许提交最终成片（上方 *.mp4 规则的例外）
 !showcase/douyin/douyin-showcase.mp4
+
+# 旁白中间文件（可重生成；voice.m4a 入库）
+showcase/douyin/assets/voice.wav
+
+# 无旁白版成片
+!showcase/douyin/douyin-showcase-music.mp4

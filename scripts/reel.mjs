@@ -107,7 +107,7 @@ async function main() {
         '  --fps 30                     帧率',
         '  --duration 30                覆盖页面 window.__duration',
         '  --audio <wav|mp3>            混入音轨；默认静音',
-        '  --voice <wav|mp3>            人声；与 --audio 一起时自动 duck bed',
+        '  --voice <wav|mp3>            人声；与 --audio 一起时 bed 降到 35%',
         '  --from 7.5 --to 22.5         只渲染一段样片',
         '  --stills "1.8,9.8,18.6"      只渲染关键帧 PNG（不编码视频）',
         '  --stills-dir <dir>           关键帧输出目录（默认 showcase/douyin/stills）',
@@ -309,7 +309,7 @@ async function main() {
     if (hasAudio && hasVoice) {
       ffArgs.push(
         '-filter_complex',
-        '[1:a]volume=0.55[bed];[2:a]volume=1.0,asplit=2[vo1][vo2];[bed][vo1]sidechaincompress=threshold=0.03:ratio=6:attack=10:release=250[bedduck];[bedduck][vo2]amix=inputs=2:duration=first:dropout_transition=0[a]',
+        '[1:a]volume=0.35[bed];[2:a]volume=1.0[vo];[bed][vo]amix=inputs=2:duration=longest:normalize=0,volume=1.08[a]',
         '-map', '0:v', '-map', '[a]',
         '-c:a', 'aac', '-b:a', '160k', '-ar', '44100',
         '-shortest'

@@ -75,6 +75,7 @@ const jsFiles = [
   'scripts/iterate.mjs',
   'scripts/lib/select.mjs',
   'scripts/reel.mjs',
+  'scripts/reel-check.mjs',
   'showcase/douyin/audio.mjs',
   'showcase/douyin/reel.js',
 ];
@@ -169,6 +170,9 @@ try {
   else fail('showcase mp4', '不存在或小于 1MB');
   if (existsSync(cover) && statSync(cover).size > 80 * 1024) ok('showcase cover');
   else fail('showcase cover', '不存在或过小');
+  const captions = 'showcase/douyin/captions.srt';
+  if (existsSync(captions)) ok('showcase captions');
+  else fail('showcase captions', '不存在');
 } catch (err) {
   fail('showcase', err.message);
 }
@@ -283,6 +287,8 @@ const docs = [
   'cases/moss-mobile/CASE-STUDY.md',
   'showcase/README.md',
   'showcase/douyin/SCRIPT.md',
+  'showcase/douyin/design.md',
+  'showcase/douyin/REVIEW.md',
   'brand/README.md',
   'design-core/README.md',
   'design-core/rules.md',

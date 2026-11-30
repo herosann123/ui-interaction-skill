@@ -86,6 +86,7 @@ node scripts/design-lint.mjs
 - 在线播放：https://herosann123.github.io/ui-interaction-skill/showcase/douyin/
 - 成片：`showcase/douyin/douyin-showcase.mp4` · 分镜：`showcase/douyin/SCRIPT.md`
 - 重渲染：`node scripts/reel.mjs --in showcase/douyin/index.html --out ... --audio ...`
+- 审查：`node scripts/reel.mjs --stills "1.8,5.6,9.8" --contact-sheet` · `node scripts/reel-check.mjs --in ...`
 
 <a href="showcase/douyin/index.html"><img src="showcase/douyin/cover.png" width="220" alt="30 秒抖音展示片封面"></a>
 

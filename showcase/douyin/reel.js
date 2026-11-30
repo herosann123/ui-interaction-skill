@@ -233,53 +233,83 @@
      background / texture
      --------------------------------------------------------------------- */
   var grain = document.createElement('canvas');
-  grain.width = W;
-  grain.height = H;
+  grain.width = 256;
+  grain.height = 256;
   (function () {
     var g = grain.getContext('2d');
     var rand = mulberry32(20261129);
-    for (var i = 0; i < 7000; i += 1) {
-      var a = rand() * 0.045;
+    for (var i = 0; i < 3200; i += 1) {
+      var a = rand() * 0.07;
       g.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,' + a + ')' : 'rgba(0,0,0,' + a + ')';
-      g.fillRect(Math.floor(rand() * W), Math.floor(rand() * H), 1 + (rand() > 0.92 ? 1 : 0), 1);
+      g.fillRect(Math.floor(rand() * 256), Math.floor(rand() * 256), 1 + (rand() > 0.92 ? 1 : 0), 1);
     }
   })();
+  var grainPattern = ctx.createPattern(grain, 'repeat');
 
-  function bgCream() {
+  function bgCream(t) {
+    t = t || 0;
     ctx.fillStyle = C.cream;
     ctx.fillRect(0, 0, W, H);
-    var g1 = ctx.createRadialGradient(980, 180, 0, 980, 180, 720);
-    g1.addColorStop(0, 'rgba(185,89,64,.13)');
+    var dx = Math.sin(t * 0.18) * 66;
+    var dy = Math.cos(t * 0.14) * 44;
+    var g1 = ctx.createRadialGradient(980 + dx, 180 + dy, 0, 980 + dx, 180 + dy, 720);
+    g1.addColorStop(0, 'rgba(185,89,64,.14)');
     g1.addColorStop(0.55, 'rgba(185,89,64,.04)');
     g1.addColorStop(1, 'rgba(185,89,64,0)');
     ctx.fillStyle = g1;
     ctx.fillRect(0, 0, W, H);
-    var g2 = ctx.createRadialGradient(80, 1760, 0, 80, 1760, 760);
-    g2.addColorStop(0, 'rgba(47,93,80,.12)');
+    var g2 = ctx.createRadialGradient(80 - dx * 0.6, 1760 - dy * 0.5, 0, 80 - dx * 0.6, 1760 - dy * 0.5, 760);
+    g2.addColorStop(0, 'rgba(47,93,80,.13)');
     g2.addColorStop(1, 'rgba(47,93,80,0)');
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, W, H);
+    var ox = 150 + Math.sin(t * 0.27) * 38;
+    var oy = 470 + Math.cos(t * 0.21) * 30;
+    var orb = ctx.createRadialGradient(ox, oy, 0, ox, oy, 240);
+    orb.addColorStop(0, 'rgba(185,89,64,.05)');
+    orb.addColorStop(1, 'rgba(185,89,64,0)');
+    ctx.fillStyle = orb;
+    ctx.fillRect(0, 0, W, H);
   }
-  function bgDark() {
+  function bgDark(t) {
+    t = t || 0;
     ctx.fillStyle = C.dark;
     ctx.fillRect(0, 0, W, H);
-    var g1 = ctx.createRadialGradient(180, 140, 0, 180, 140, 760);
-    g1.addColorStop(0, 'rgba(47,93,80,.34)');
-    g1.addColorStop(0.5, 'rgba(47,93,80,.1)');
+    var dx = Math.sin(t * 0.16) * 58;
+    var dy = Math.cos(t * 0.19) * 36;
+    var g1 = ctx.createRadialGradient(180 + dx, 140 + dy, 0, 180 + dx, 140 + dy, 760);
+    g1.addColorStop(0, 'rgba(47,93,80,.36)');
+    g1.addColorStop(0.5, 'rgba(47,93,80,.11)');
     g1.addColorStop(1, 'rgba(47,93,80,0)');
     ctx.fillStyle = g1;
     ctx.fillRect(0, 0, W, H);
-    var g2 = ctx.createRadialGradient(980, 1780, 0, 980, 1780, 700);
-    g2.addColorStop(0, 'rgba(184,89,64,.18)');
+    var g2 = ctx.createRadialGradient(980 - dx * 0.5, 1780 - dy * 0.5, 0, 980 - dx * 0.5, 1780 - dy * 0.5, 700);
+    g2.addColorStop(0, 'rgba(184,89,64,.19)');
     g2.addColorStop(1, 'rgba(184,89,64,0)');
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, W, H);
+    var ox = 880 + Math.cos(t * 0.23) * 44;
+    var oy = 260 + Math.sin(t * 0.18) * 34;
+    var orb = ctx.createRadialGradient(ox, oy, 0, ox, oy, 220);
+    orb.addColorStop(0, 'rgba(127,179,157,.06)');
+    orb.addColorStop(1, 'rgba(127,179,157,0)');
+    ctx.fillStyle = orb;
+    ctx.fillRect(0, 0, W, H);
   }
-  function grainAndVignette(dark) {
+  function grainAndVignette(t, dark) {
     ctx.save();
     ctx.globalAlpha = 0.55;
-    ctx.drawImage(grain, 0, 0);
+    ctx.translate((t * 11) % 256, (t * 17) % 256);
+    ctx.fillStyle = grainPattern;
+    ctx.fillRect(-256, -256, W + 512, H + 512);
     ctx.restore();
+    var sweepX = ((t * 130) % (W + 520)) - 260;
+    var sweep = ctx.createLinearGradient(sweepX, 0, sweepX + 320, 0);
+    sweep.addColorStop(0, 'rgba(255,253,248,0)');
+    sweep.addColorStop(0.45, dark ? 'rgba(127,179,157,.055)' : 'rgba(255,253,248,.16)');
+    sweep.addColorStop(1, 'rgba(255,253,248,0)');
+    ctx.fillStyle = sweep;
+    ctx.fillRect(0, 0, W, H);
     var v = ctx.createRadialGradient(W / 2, H / 2, W * 0.2, W / 2, H / 2, H * 0.72);
     v.addColorStop(0, 'rgba(0,0,0,0)');
     v.addColorStop(1, dark ? 'rgba(0,0,0,.44)' : 'rgba(26,23,18,.14)');
@@ -296,7 +326,7 @@
     var alpha = 0;
     for (var i = 0; i < starts.length; i += 1) {
       var d = t - starts[i];
-      if (d >= 0 && d < 0.14) alpha = Math.max(alpha, (1 - d / 0.14) * 0.18);
+      if (d >= 0 && d < 0.2) alpha = Math.max(alpha, (1 - d / 0.2) * 0.5);
     }
     if (alpha > 0) {
       ctx.fillStyle = 'rgba(255,253,248,' + alpha + ')';
@@ -399,7 +429,7 @@
      01 · HOOK
      --------------------------------------------------------------------- */
   function sceneHook(t) {
-    bgCream();
+    bgCream(t);
     sceneHead('01', 'HOOK', false);
 
     var p1 = easeOutCubic(seg(t, 0.05, 0.75));
@@ -425,7 +455,7 @@
     ctx.save();
     ctx.translate(0, (1 - ph) * 120);
     ctx.globalAlpha = ph;
-    drawPhone(images.before, 576, 1010, 420, 909, { rotate: -0.1, alpha: 1 });
+    drawPhone(images.before, 576, 1010, 420, 909, { rotate: -0.1 + Math.sin(t * 0.6) * 0.008, alpha: 1 });
     ctx.restore();
 
     var tag = seg(t, 1.9, 2.4);
@@ -454,7 +484,7 @@
   ];
 
   function sceneAudit(t) {
-    bgDark();
+    bgDark(t);
     sceneHead('02', 'AUDIT', true);
 
     text('先体检，再动手', 72, 188, {
@@ -516,6 +546,7 @@
     scan.addColorStop(1, 'rgba(127,179,157,0)');
     ctx.fillStyle = scan;
     ctx.fillRect(px + 16, scanY, pw - 32, 2);
+    ctx.restore();
 
     // count
     var count = Math.round(42 * easeOutCubic(seg(t, 4.2, 5.8)));
@@ -563,7 +594,7 @@
      03 · BEFORE / AFTER
      --------------------------------------------------------------------- */
   function sceneCompare(t) {
-    bgCream();
+    bgCream(t);
     sceneHead('03', 'BEFORE / AFTER', false);
 
     text('同一份内容', 72, 188, {
@@ -577,7 +608,7 @@
 
     var phoneIn = easeOutExpo(seg(t, 7.7, 8.5));
     var x = 260;
-    var y = 520 + (1 - phoneIn) * 80;
+    var y = 520 + (1 - phoneIn) * 80 + Math.sin(t * 0.85) * 3;
     var w = 560;
     var h = 1212;
     var m = phoneBase(x, y, w, h, phoneIn);
@@ -585,7 +616,7 @@
 
     screenClip(m, function (sc) {
       drawImageCover(images.before, sc.x, sc.y, sc.w, sc.h);
-      var p = easeInOutCubic(seg(t, 9.15, 10.55));
+      var p = easeInOutCubic(seg(t, 8.95, 10.45));
       if (p > 0) {
         ctx.save();
         ctx.beginPath();
@@ -606,7 +637,7 @@
     text('0 项', 668, 438, { size: 50, weight: 500, family: F.serif, color: C.moss, alpha: afterLab });
 
     // wipe line
-    var wp = easeInOutCubic(seg(t, 9.15, 10.55));
+    var wp = easeInOutCubic(seg(t, 8.95, 10.45));
     if (wp > 0 && wp < 1) {
       var lx = s.x + s.w * wp;
       var g = ctx.createLinearGradient(lx - 60, 0, lx + 60, 0);
@@ -665,7 +696,7 @@
     ctx.restore();
   }
   function sceneMotion(t) {
-    bgCream();
+    bgCream(t);
     sceneHead('04', 'MOTION', false);
 
     text('动效不是装饰', 72, 188, {
@@ -695,7 +726,7 @@
       var on = i === active;
       var p = easeOutCubic(seg(t, 12.6 + i * 0.08, 13.1 + i * 0.08));
       if (p <= 0) continue;
-      var scale = on ? 1.015 : 0.985;
+      var scale = on ? 1.015 + Math.sin(t * 2.2) * 0.004 : 0.985 + Math.sin(t * 1.4 + i) * 0.003;
       var alpha = p * (on ? 1 : 0.74);
       ctx.save();
       ctx.translate(cell.x + cell.w / 2, cell.y + cell.h / 2);
@@ -799,7 +830,7 @@
      05 · MOBILE FLOW
      --------------------------------------------------------------------- */
   function sceneFlow(t) {
-    bgDark();
+    bgDark(t);
     sceneHead('05', 'MOBILE FLOW', true);
 
     text('移动端不是缩小版桌面', 72, 188, {
@@ -823,7 +854,7 @@
     var pullY = pulling ? 92 * pullP : 0;
 
     var x = 260;
-    var y = 470;
+    var y = 470 + Math.sin(t * 0.8) * 3;
     var w = 560;
     var h = 1212;
     var m = phoneBase(x, y, w, h, 1);
@@ -880,8 +911,12 @@
     // updated badge
     var updated = seg(t, 21.0, 21.4);
     if (updated > 0) {
+      var pulse = 1 + Math.sin((t - 21) * 4.2) * 0.045;
       ctx.save();
       ctx.globalAlpha = updated;
+      ctx.translate(855, 1587);
+      ctx.scale(pulse, pulse);
+      ctx.translate(-855, -1587);
       fillRound(760, 1560, 190, 54, 999, C.moss);
       text('✓ 已更新', 790, 1570, { size: 20, weight: 600, color: C.cream });
       ctx.restore();
@@ -919,7 +954,7 @@
     { name: 'OLD MONEY', bg: '#F4F1E8', ink: '#17211C', accent: '#2F4A3D', second: '#B99A5F', sub: '象牙 / 墨绿 / 金', dark: false }
   ];
   function sceneDesign(t) {
-    bgCream();
+    bgCream(t);
     sceneHead('06', 'DESIGN CORE', false);
 
     text('不是一套皮肤', 72, 188, {
@@ -943,7 +978,7 @@
       if (p <= 0) continue;
       ctx.save();
       ctx.globalAlpha = p;
-      ctx.translate(0, (1 - p) * 30);
+      ctx.translate(0, (1 - p) * 30 + Math.sin(t * 0.7 + i) * 2);
       ctx.save();
       ctx.shadowColor = 'rgba(26,23,18,.12)';
       ctx.shadowBlur = 30;
@@ -1034,7 +1069,7 @@
      07 · DELIVERY
      --------------------------------------------------------------------- */
   function sceneDeliver(t) {
-    bgDark();
+    bgDark(t);
     sceneHead('07', 'DELIVERY', true);
 
     var cardsAlpha = 1 - easeOutCubic(seg(t, 27.9, 28.35));
@@ -1062,7 +1097,7 @@
       var ch = 440;
       ctx.save();
       ctx.globalAlpha = p * cardsAlpha;
-      ctx.translate(0, (1 - p) * 40);
+      ctx.translate(0, (1 - p) * 40 + Math.sin(t * 0.9 + i) * 2);
       fillRound(cx, cy, cw, ch, 22, C.dark2);
       strokeRound(cx, cy, cw, ch, 22, 'rgba(244,238,228,.1)', 1);
       roundPath(cx + 14, cy + 14, cw - 28, 250, 14);
@@ -1101,7 +1136,7 @@
       text('设计方向 · 动效库 · 代码体检 · 可交付改版', 72, 830, {
         size: 30, color: 'rgba(244,238,228,.68)'
       });
-      fillRound(72, 906, 520 * endP, 8, 4, C.moss2);
+      fillRound(72, 906, 520 * endP * (0.98 + 0.02 * Math.sin(t * 2)), 8, 4, C.moss2);
       text('github.com/herosann123/ui-interaction-skill', 72, 970, {
         size: 28, family: F.mono, color: C.moss2
       });
@@ -1143,7 +1178,7 @@
     else if (t < 22.5) sceneFlow(t);
     else if (t < 26.5) sceneDesign(t);
     else sceneDeliver(t);
-    grainAndVignette(t >= 3 && t < 7.5 ? true : t >= 17.5 && t < 22.5 ? true : t >= 26.5);
+    grainAndVignette(t, t >= 3 && t < 7.5 ? true : t >= 17.5 && t < 22.5 ? true : t >= 26.5);
     flash(t);
   }
 

@@ -33,7 +33,10 @@ showcase/douyin/
 │   └── after-detail-mobile.png
 ├── douyin-showcase.mp4     # 成片
 ├── cover.png               # 封面
-└── SCRIPT.md               # 分镜 / 口播 / 重跑
+├── design.md               # 导演层 / 安全区 / 色彩 / 字体 / 运动 / 验收
+├── SCRIPT.md               # 分镜 / 口播 / 发布文案
+├── REVIEW.md               # 返修记录 / 关键帧 / 样片
+└── captions.srt            # 字幕时间轴
 ```
 
 ## 重跑
@@ -52,6 +55,14 @@ node scripts/reel.mjs \
 - Chrome / Edge（CDP）
 - Node 22+（global WebSocket）
 - ffmpeg（`FFMPEG_PATH` 可指定）
+
+关键帧 / 样片 / QA：
+
+```bash
+node scripts/reel.mjs --in showcase/douyin/index.html --stills "1.8,5.6,9.8,13.4,18.6,24.2" --contact-sheet
+node scripts/reel.mjs --in showcase/douyin/index.html --from 7.5 --to 22.5 --out sample.mp4 --silent
+node scripts/reel-check.mjs --in showcase/douyin/douyin-showcase.mp4
+```
 
 静音版：
 

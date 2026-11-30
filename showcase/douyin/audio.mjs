@@ -19,6 +19,15 @@ function smooth(a, b, x) {
   const t = clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 }
+function sectionGain(t) {
+  if (t < 3) return 1;
+  if (t < 7.5) return 0.72;
+  if (t < 12.5) return 1;
+  if (t < 17.5) return 0.9;
+  if (t < 22.5) return 1;
+  if (t < 26.5) return 0.82;
+  return 1.06;
+}
 function add(i, v, pan) {
   if (i < 0 || i >= N) return;
   const p = pan == null ? 0 : clamp(pan, -1, 1);
@@ -66,7 +75,7 @@ for (let s = 0; s < CHORDS.length; s += 1) {
       v += Math.sin(2 * Math.PI * f * t) * 0.55;
       v += Math.sin(2 * Math.PI * f * detune * t + 0.7) * 0.45;
     }
-    v = (v / chord.length) * env * lfo * 0.12;
+    v = (v / chord.length) * env * lfo * 0.12 * sectionGain(t);
     add(i, v, Math.sin(t * 0.2 + s) * 0.35);
   }
 }
@@ -103,6 +112,41 @@ for (let t = 0.125; t < DUR - 0.1; t += 0.25) {
 }
 
 /* ---------- whooshes at scene cuts ---------- */
+function sweep(at, dur, amp, pan, reverse) {
+  const len = Math.floor(dur * SR);
+  let lp = 0;
+  for (let j = 0; j < len; j += 1) {
+    const p = j / len;
+    const env = Math.pow(Math.sin(Math.PI * p), 1.35);
+    const n = rand() * 2 - 1;
+    const cut = reverse ? 0.015 + 0.24 * Math.pow(1 - p, 2) : 0.015 + 0.24 * p * p;
+    lp += (n - lp) * cut;
+    add(Math.floor(at * SR) + j, lp * env * amp, (pan || 0) + (p - 0.5) * 0.6);
+  }
+}
+function impact(at, amp) {
+  const len = Math.floor(0.55 * SR);
+  let phase = 0;
+  for (let j = 0; j < len; j += 1) {
+    const t = j / SR;
+    const f = 38 + 78 * Math.exp(-t * 16);
+    phase += (2 * Math.PI * f) / SR;
+    const body = Math.sin(phase) * Math.exp(-t * 7.5);
+    const noise = (rand() * 2 - 1) * Math.exp(-t * 30) * 0.12;
+    add(Math.floor(at * SR) + j, (body * 0.8 + noise) * amp, 0);
+  }
+}
+function sparkle(at, amp) {
+  const notes = [1318.5, 1760.0, 2093.0];
+  for (let n = 0; n < notes.length; n += 1) {
+    const len = Math.floor(0.7 * SR);
+    for (let j = 0; j < len; j += 1) {
+      const t = j / SR;
+      const v = Math.sin(2 * Math.PI * notes[n] * t) * Math.exp(-t * (4 + n)) * amp;
+      add(Math.floor(at * SR) + j, v, (n - 1) * 0.3);
+    }
+  }
+}
 function whoosh(at, amp, pan) {
   const len = Math.floor(0.62 * SR);
   let lp = 0;
@@ -119,6 +163,23 @@ function whoosh(at, amp, pan) {
 [3.0, 7.5, 12.5, 17.5, 22.5, 26.5].forEach((t, i) => {
   whoosh(t - 0.28, 0.16, i % 2 === 0 ? -0.35 : 0.35);
 });
+
+/* 与画面事件对齐的细节音 */
+impact(3.0, 0.1);
+sweep(9.15, 1.35, 0.1, 0.08, false);   // compare wipe
+impact(10.55, 0.16);
+sparkle(10.55, 0.045);
+impact(12.5, 0.1);
+impact(17.95, 0.08);
+sweep(17.95, 0.85, 0.08, 0.18, false); // push
+impact(18.85, 0.07);
+sweep(19.15, 0.7, 0.07, -0.2, true);   // pop / swipe back
+sweep(20.15, 0.45, 0.05, 0.12, false); // pull
+sparkle(21.0, 0.055);                  // 已更新
+impact(22.5, 0.08);
+impact(26.5, 0.12);
+[22.7, 22.82, 22.94, 23.06].forEach((t, i) => tick(t, 880 + i * 60, 0.03, i % 2 === 0 ? -0.3 : 0.3));
+[26.7, 26.82, 26.94].forEach((t, i) => tick(t, 760 + i * 70, 0.03, i % 2 === 0 ? -0.2 : 0.2));
 
 /* ---------- UI ticks ---------- */
 function tick(at, freq, amp, pan) {

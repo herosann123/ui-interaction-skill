@@ -2,7 +2,16 @@
 
 > 成片：`douyin-showcase.mp4`（1080×1920 / 30fps / 30s / H.264 + AAC）
 > 封面：`cover.png`（1080×1920）
-> 在线预览：https://herosann123.github.io/ui-interaction-skill/showcase/douyin/
+> 设计规范：`design.md` · 返修：`REVIEW.md` · 字幕：`captions.srt`
+> 在线关键帧 / 样片 / QA：
+
+```bash
+node scripts/reel.mjs --in showcase/douyin/index.html --stills "1.8,5.6,9.8,13.4,18.6,24.2" --contact-sheet
+node scripts/reel.mjs --in showcase/douyin/index.html --from 7.5 --to 22.5 --out showcase/douyin/sample-7.5-22.5.mp4 --silent
+node scripts/reel-check.mjs --in showcase/douyin/douyin-showcase.mp4
+```
+
+预览：https://herosann123.github.io/ui-interaction-skill/showcase/douyin/
 
 ## 一句话
 
@@ -58,10 +67,26 @@ node scripts/screenshot.mjs \
   --width 1080 --height 1920
 ```
 
+关键帧 / 样片 / QA：
+
+```bash
+node scripts/reel.mjs --in showcase/douyin/index.html --stills "1.8,5.6,9.8,13.4,18.6,24.2" --contact-sheet
+node scripts/reel.mjs --in showcase/douyin/index.html --from 7.5 --to 22.5 --out showcase/douyin/sample-7.5-22.5.mp4 --silent
+node scripts/reel-check.mjs --in showcase/douyin/douyin-showcase.mp4
+```
+
 预览：
 
 - 正常页面：`showcase/douyin/index.html`（播放 MP4）
-- Canvas 实时预览：`showcase/douyin/index.html?preview=1`
+- Canvas 实时关键帧 / 样片 / QA：
+
+```bash
+node scripts/reel.mjs --in showcase/douyin/index.html --stills "1.8,5.6,9.8,13.4,18.6,24.2" --contact-sheet
+node scripts/reel.mjs --in showcase/douyin/index.html --from 7.5 --to 22.5 --out showcase/douyin/sample-7.5-22.5.mp4 --silent
+node scripts/reel-check.mjs --in showcase/douyin/douyin-showcase.mp4
+```
+
+预览：`showcase/douyin/index.html?preview=1`
 - 单帧：`showcase/douyin/index.html?render=1&t=9.8`
 
 ## 修改点

@@ -1,5 +1,19 @@
 # CHANGELOG · ui-interaction-skill
 
+## v3.8.1 · 2026-11-30
+
+### Reel review pipeline
+
+- 按「导演层 → 关键帧 → 样片 → 全片」补齐视频链路：
+  - `showcase/douyin/design.md`：安全区 / 色板 / 字体 / 分镜 / 运动 / 声音 / 禁止项 / 验收。
+  - `showcase/douyin/captions.srt`：13 段字幕与时间轴。
+  - `showcase/douyin/REVIEW.md`：返修记录 / 关键帧 / 样片 / 验收。
+- `scripts/reel.mjs` 增加 `--stills` / `--contact-sheet` / `--from` `--to` / `--voice`（bed 自动 duck）。
+- 新增 `scripts/reel-check.mjs`：分辨率 / 帧率 / 编码 / 响度 / 真峰值 / 黑帧 / 定格 / 静音。
+- 画面：背景缓慢漂移、动态 grain、光扫；修复 3.0s 黑帧；手机/卡片增加 idle 动势。
+- 声音：增加 compare wipe、push/pop/pull、design/delivery cards 的事件 cue；pad 按段落让路。
+- 重新渲染 30s 成片；`reel-check` 0 fail；`check` / `smoke` 全绿。
+
 ## v3.8.0 · 2026-11-29
 
 ### Douyin showcase

@@ -16,7 +16,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fileURLToPath } from 'node:url';
 
@@ -42,6 +42,12 @@ function parse(argv) {
     else if (arg === '--duration') out.duration = parseFloat(argv[++i]) || null;
     else if (arg === '--quality') out.quality = parseInt(argv[++i], 10) || 92;
     else if (arg === '--audio') out.audio = argv[++i];
+    else if (arg === '--voice') out.voice = argv[++i];
+    else if (arg === '--from') out.from = parseFloat(argv[++i]) || 0;
+    else if (arg === '--to') out.to = parseFloat(argv[++i]);
+    else if (arg === '--stills') out.stills = argv[++i];
+    else if (arg === '--stills-dir') out.stillsDir = argv[++i];
+    else if (arg === '--contact-sheet') out.contactSheet = true;
     else if (arg === '--silent') out.silent = true;
     else if (arg === '--keep-frames') out.keepFrames = true;
     else if (arg === '--chrome') out.chrome = argv[++i];
@@ -90,7 +96,7 @@ async function waitForChrome(base, timeout) {
 
 async function main() {
   const args = parse(process.argv.slice(2));
-  if (args.help || !args.in || !args.out) {
+  if (args.help || !args.in || (!args.out && !args.stills)) {
     console.log(
       [
         'HTML canvas → MP4',
@@ -101,6 +107,11 @@ async function main() {
         '  --fps 30                     帧率',
         '  --duration 30                覆盖页面 window.__duration',
         '  --audio <wav|mp3>            混入音轨；默认静音',
+        '  --voice <wav|mp3>            人声；与 --audio 一起时自动 duck bed',
+        '  --from 7.5 --to 22.5         只渲染一段样片',
+        '  --stills "1.8,9.8,18.6"      只渲染关键帧 PNG（不编码视频）',
+        '  --stills-dir <dir>           关键帧输出目录（默认 showcase/douyin/stills）',
+        '  --contact-sheet              关键帧拼成 4×2 联系图',
         '  --silent                     忽略 --audio',
         '  --quality 92                 JPEG 帧质量',
         '  --keep-frames                保留临时帧目录',
@@ -138,8 +149,8 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  const output = resolve(process.cwd(), args.out);
-  mkdirSync(dirname(output), { recursive: true });
+  const output = args.out ? resolve(process.cwd(), args.out) : null;
+  if (output) mkdirSync(dirname(output), { recursive: true });
 
   const framesDir = resolve(tmpdir(), 'motion-reel-' + process.pid);
   rmSync(framesDir, { recursive: true, force: true });
@@ -215,11 +226,53 @@ async function main() {
     if (!ready) throw new Error('页面未就绪（window.__ready 未变成 true）');
 
     const duration = args.duration || (await evaluate('window.__duration')) || 30;
-    const total = Math.max(1, Math.round(duration * args.fps));
-    console.log('[reel] ' + args.width + '×' + args.height + ' · ' + duration + 's · ' + args.fps + 'fps · ' + total + ' frames');
+
+    if (args.stills) {
+      const times = String(args.stills)
+        .split(',')
+        .map((value) => parseFloat(value.trim()))
+        .filter((value) => Number.isFinite(value));
+      if (!times.length) throw new Error('--stills 需要逗号分隔的时间点，例如 1.8,9.8,18.6');
+      const stillsDir = resolve(process.cwd(), args.stillsDir || 'showcase/douyin/stills');
+      mkdirSync(stillsDir, { recursive: true });
+      for (let i = 0; i < times.length; i += 1) {
+        const t = Math.max(0, Math.min(duration, times[i]));
+        await evaluate('window.__renderAt(' + t + ')');
+        const shot = await send('Page.captureScreenshot', {
+          format: 'png',
+          captureBeyondViewport: false,
+        });
+        const file = join(stillsDir, 'still-' + String(i + 1).padStart(2, '0') + '.png');
+        writeFileSync(file, Buffer.from(shot.result.data, 'base64'));
+        console.log('[reel] still ' + t + 's → ' + file);
+      }
+      if (args.contactSheet) {
+        const sheet = join(stillsDir, 'contact-sheet.png');
+        const result = spawnSync(ffmpeg, [
+          '-y', '-framerate', '1',
+          '-i', join(stillsDir, 'still-%02d.png'),
+          '-vf', 'scale=540:960,tile=4x2:padding=12:margin=12',
+          '-frames:v', '1', '-update', '1', sheet,
+        ], { stdio: 'inherit' });
+        if (result.status === 0) console.log('[reel] contact sheet → ' + sheet);
+        else console.warn('[reel] 联系图生成失败；关键帧已保留');
+      }
+      rmSync(framesDir, { recursive: true, force: true });
+      return;
+    }
+
+    const from = Math.max(0, Math.min(duration, args.from == null ? 0 : args.from));
+    const to = Math.max(from, Math.min(duration, args.to == null ? duration : args.to));
+    const span = Math.max(1 / args.fps, to - from);
+    const total = Math.max(1, Math.round(span * args.fps));
+    console.log(
+      '[reel] ' + args.width + '×' + args.height + ' · ' +
+      (from > 0 || to < duration ? from + '–' + to + 's' : duration + 's') +
+      ' · ' + args.fps + 'fps · ' + total + ' frames'
+    );
 
     for (let i = 0; i < total; i += 1) {
-      const t = i / args.fps;
+      const t = from + i / args.fps;
       await evaluate('window.__renderAt(' + t + ')');
       const shot = await send('Page.captureScreenshot', {
         format: 'jpeg',
@@ -240,12 +293,31 @@ async function main() {
       '-i', framesDir + '/frame-%05d.jpg',
     ];
     const audio = !args.silent && args.audio ? resolve(process.cwd(), args.audio) : null;
-    if (audio && existsSync(audio)) {
+    const voice = !args.silent && args.voice ? resolve(process.cwd(), args.voice) : null;
+    const hasAudio = !!audio && existsSync(audio);
+    const hasVoice = !!voice && existsSync(voice);
+    if (audio && !hasAudio) console.warn('[reel] 音轨不存在，跳过：' + args.audio);
+    if (voice && !hasVoice) console.warn('[reel] 人声不存在，跳过：' + args.voice);
+    if (hasAudio) {
+      if (from > 0) ffArgs.push('-ss', String(from));
       ffArgs.push('-i', audio);
-      ffArgs.push('-c:a', 'aac', '-b:a', '128k', '-ar', '44100');
-      ffArgs.push('-shortest');
-    } else if (audio) {
-      console.warn('[reel] 音轨不存在，按静音渲染：' + args.audio);
+    }
+    if (hasVoice) {
+      if (from > 0) ffArgs.push('-ss', String(from));
+      ffArgs.push('-i', voice);
+    }
+    if (hasAudio && hasVoice) {
+      ffArgs.push(
+        '-filter_complex',
+        '[1:a]volume=0.55[bed];[2:a]volume=1.0,asplit=2[vo1][vo2];[bed][vo1]sidechaincompress=threshold=0.03:ratio=6:attack=10:release=250[bedduck];[bedduck][vo2]amix=inputs=2:duration=first:dropout_transition=0[a]',
+        '-map', '0:v', '-map', '[a]',
+        '-c:a', 'aac', '-b:a', '160k', '-ar', '44100',
+        '-shortest'
+      );
+    } else if (hasVoice) {
+      ffArgs.push('-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '160k', '-ar', '44100', '-shortest');
+    } else if (hasAudio) {
+      ffArgs.push('-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-shortest');
     }
     ffArgs.push(
       '-c:v', 'libx264',
